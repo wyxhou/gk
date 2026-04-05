@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>General Knowledge</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1e2530;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --accent: #58a6ff;
+    --accent-dim: rgba(88,166,255,0.12);
+    --accent-border: rgba(88,166,255,0.3);
+    --gold: #e3b341;
+    --gold-dim: rgba(227,179,65,0.1);
+    --green: #3fb950;
+    --green-dim: rgba(63,185,80,0.1);
+    --green-border: rgba(63,185,80,0.3);
+    --coral: #f78166;
+    --coral-dim: rgba(247,129,102,0.1);
+    --teal: #39d353;
+    --correct: #3fb950;
+    --correct-bg: rgba(63,185,80,0.08);
+    --wrong: #f85149;
+    --wrong-bg: rgba(248,81,73,0.08);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Subtle grid texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { position: relative; z-index: 1; }
+
+  /* ─── NAV ─── */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,17,23,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 2rem;
+    gap: 0;
+  }
+
+  .nav-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-style: italic;
+    color: var(--accent);
+    padding: 1rem 0;
+    margin-right: 2rem;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+  }
+
+  .nav-tabs { display: flex; }
+
+  .nav-tab {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 1.1rem 1.1rem;
+    cursor: pointer;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ─── PAGES ─── */
+  .page { display: none; padding: 2.5rem 2rem; max-width: 880px; margin: 0 auto; }
+  .page.active { display: block; animation: fadeUp 0.3s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ─── HEADER ─── */
+  .page-header { margin-bottom: 2rem; }
+  .page-eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .page-title em { font-style: italic; color: var(--accent); }
+  .page-sub { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ─── CARDS ─── */
+  .cards-grid {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.4rem 1.6rem;
+    position: relative;
+  }
+
+  .card-eyebrow {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  /* Tables */
+  .know-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .know-table th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .know-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .know-table tr:last-child td { border-bottom: none; }
+  .know-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .know-table td:first-child {
+    font-weight: 500;
+    color: var(--accent);
+    white-space: nowrap;
+    width: 38%;
+  }
+
+  /* Pill lists */
+  .pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .pill {
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid;
+    line-height: 1.3;
+  }
+
+  .pill-blue { background: var(--accent-dim); border-color: var(--accent-border); color: var(--accent); }
+  .pill-gold { background: var(--gold-dim); border-color: rgba(227,179,65,0.3); color: var(--gold); }
+  .pill-green { background: var(--green-dim); border-color: var(--green-border); color: var(--green); }
+  .pill-coral { background: var(--coral-dim); border-color: rgba(247,129,102,0.3); color: var(--coral); }
+
+  .highlight-box {
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #a0c4ff;
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+
+  .highlight-box strong { color: var(--accent); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; display: block; margin-bottom: 3px; }
+
+  /* ─── MCQ ─── */
+  .mcq-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-btn {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+
+  .score-badge {
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .score-badge span { color: var(--accent); }
+
+  .progress-bar-wrap { height: 3px; background: var(--surface2); border-radius: 99px; margin-bottom: 1.5rem; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+
+  .mcq-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.3rem 1.5rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s;
+  }
+
+  .mcq-card.answered-correct { border-color: rgba(63,185,80,0.4); background: var(--correct-bg); }
+  .mcq-card.answered-wrong { border-color: rgba(248,81,73,0.4); background: var(--wrong-bg); }
+
+  .mcq-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+
+  .mcq-num { font-size: 10px; font-weight: 500; color: var(--muted); letter-spacing: 0.08em; }
+
+  .mcq-tag {
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+
+  .mcq-q {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 14px;
+    font-weight: 400;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 7px; }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--text);
+  }
+
+  .option:hover:not(.disabled) { border-color: var(--accent); background: var(--accent-dim); }
+  .option.correct { border-color: rgba(63,185,80,0.5); background: var(--correct-bg); color: var(--correct); }
+  .option.wrong { border-color: rgba(248,81,73,0.5); background: var(--wrong-bg); color: var(--wrong); }
+  .option.disabled { cursor: default; }
+
+  .opt-letter {
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 18px;
+    color: var(--muted);
+    padding-top: 1px;
+    letter-spacing: 0.04em;
+  }
+
+  .option.correct .opt-letter { color: var(--correct); }
+  .option.wrong .opt-letter { color: var(--wrong); }
+
+  .explanation {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+    display: none;
+    border-left: 3px solid var(--accent);
+  }
+
+  .explanation.show { display: block; }
+  .explanation strong { color: var(--text); }
+
+  .reset-btn {
+    display: block;
+    margin: 1.5rem auto 0;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 10px 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="container">
+
+<nav class="nav">
+  <div class="nav-brand">General Knowledge</div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchTab('notes')">Notes</div>
+    <div class="nav-tab" onclick="switchTab('mcq')">Practice MCQs</div>
+  </div>
+</nav>
+
+<!-- ════ NOTES PAGE ════ -->
+<div class="page active" id="page-notes">
+  <div class="page-header">
+    <div class="page-eyebrow">Psychology Exam · GK Capsule</div>
+    <div class="page-title">General <em>Knowledge</em></div>
+    <div class="page-sub">Psychology-specific GK — institutions, landmark studies, famous figures. One read-through is enough.</div>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- Institutions -->
+    <div class="section-card">
+      <div class="card-eyebrow">Section 01</div>
+      <div class="card-title"><span class="card-icon" style="background:rgba(88,166,255,0.15)">🏛</span>Key Institutions</div>
+      <table class="know-table">
+        <tr><th>Institution</th><th>Full Name & Role</th></tr>
+        <tr><td>APA</td><td>American Psychological Association — largest psychology body, publishes DSM, sets ethical standards globally</td></tr>
+        <tr><td>RCI</td><td>Rehabilitation Council of India — regulates rehabilitation professionals in India, maintains ethics code for clinical psychologists</td></tr>
+        <tr><td>NIMHANS</td><td>National Institute of Mental Health and Neuro Sciences, Bengaluru — premier mental health institution in India, conducts research & training</td></tr>
+        <tr><td>WHO</td><td>World Health Organization — publishes ICD (International Classification of Diseases), global mental health policy</td></tr>
+        <tr><td>BPS</td><td>British Psychological Society — UK equivalent of APA, sets professional standards</td></tr>
+        <tr><td>ICMR</td><td>Indian Council of Medical Research — governs ethical guidelines for psychological research in India</td></tr>
+      </table>
+    </div>
+
+    <!-- Classification Systems -->
+    <div class="section-card">
+      <div class="card-eyebrow">Section 02</div>
+      <div class="card-title"><span class="card-icon" style="background:rgba(227,179,65,0.15)">📋</span>Classification Systems</div>
+      <table class="know-table">
+        <tr><th>System</th><th>Details</th></tr>
+        <tr><td>DSM-5-TR</td><td>Diagnostic & Statistical Manual, 5th ed. (Text Revision). Published by APA. Used primarily in USA. Categorical classification.</td></tr>
+        <tr><td>ICD-11</td><td>International Classification of Diseases, 11th revision. Published by WHO. Used globally. In effect from 2022.</td></tr>
+        <tr><td>DSM-I (1952)</td><td>First edition — influenced by psychoanalytic theory. Introduced "neurosis."</td></tr>
+        <tr><td>DSM-III (1980)</td><td>Major shift — moved to descriptive (atheoretical) approach. Multiaxial system introduced.</td></tr>
+        <tr><td>DSM-5 (2013)</td><td>Removed multiaxial system. Added spectrums (e.g. Autism Spectrum Disorder). Dimensional approach.</td></tr>
+      </table>
+      <div class="highlight-box"><strong>Exam Note</strong> The key difference: DSM is published by APA (USA-focused), ICD is published by WHO (international). Know which edition is current: DSM-5-TR and ICD-11.</div>
+    </div>
+
+    <!-- Landmark Studies -->
+    <div class="section-card">
+      <div class="card-eyebrow">Section 03</div>
+      <div class="card-title"><span class="card-icon" style="background:rgba(63,185,80,0.15)">🔬</span>Landmark Studies</div>
+      <table class="know-table">
+        <tr><th>Study / Researcher</th><th>What it showed</th></tr>
+        <tr><td>Milgram Obedience (1961)</td><td>People obey authority even to deliver dangerous shocks. 65% went to max voltage. Raised major ethics debates.</td></tr>
+        <tr><td>Stanford Prison Exp. (Zimbardo, 1971)</td><td>Normal people adopt roles quickly. Stopped early due to psychological harm. Led to IRB reforms.</td></tr>
+        <tr><td>Little Albert (Watson & Raynor, 1920)</td><td>Fear conditioned in infant using classical conditioning. Demonstrated conditionability of emotions.</td></tr>
+        <tr><td>Harlow's Monkeys (1958)</td><td>Infant monkeys preferred cloth "mother" over wire one with milk. Showed contact comfort > food in attachment.</td></tr>
+        <tr><td>Bobo Doll (Bandura, 1961)</td><td>Children imitated aggressive behavior from models. Foundation of Social Learning Theory.</td></tr>
+        <tr><td>Bystander Effect (Darley & Latané, 1968)</td><td>More bystanders → less likely anyone helps. Diffusion of responsibility. Inspired by Kitty Genovese case.</td></tr>
+        <tr><td>Strange Situation (Ainsworth, 1970)</td><td>Identified 3 (later 4) attachment styles: Secure, Anxious-Avoidant, Anxious-Ambivalent, Disorganized.</td></tr>
+        <tr><td>Robbers Cave (Sherif, 1954)</td><td>Intergroup conflict created by competition; resolved through superordinate goals. Realistic Conflict Theory.</td></tr>
+      </table>
+    </div>
+
+    <!-- Famous Psychologists -->
+    <div class="section-card">
+      <div class="card-eyebrow">Section 04</div>
+      <div class="card-title"><span class="card-icon" style="background:rgba(247,129,102,0.15)">🧠</span>Famous Psychologists — Quick Reference</div>
+      <table class="know-table">
+        <tr><th>Name</th><th>Known for</th></tr>
+        <tr><td>Sigmund Freud</td><td>Psychoanalysis, unconscious, id/ego/superego, dream analysis, defence mechanisms</td></tr>
+        <tr><td>Carl Jung</td><td>Analytical psychology, collective unconscious, archetypes, introversion/extroversion</td></tr>
+        <tr><td>Alfred Adler</td><td>Individual psychology, inferiority complex, birth order, social interest</td></tr>
+        <tr><td>B.F. Skinner</td><td>Operant conditioning, reinforcement schedules, Skinner box, radical behaviourism</td></tr>
+        <tr><td>Ivan Pavlov</td><td>Classical conditioning, salivating dogs, conditioned reflexes</td></tr>
+        <tr><td>Abraham Maslow</td><td>Hierarchy of needs, humanistic psychology, self-actualisation, peak experiences</td></tr>
+        <tr><td>Carl Rogers</td><td>Person-centred therapy, unconditional positive regard, congruence, empathy</td></tr>
+        <tr><td>Aaron Beck</td><td>Cognitive therapy (CBT), cognitive triad in depression, automatic thoughts</td></tr>
+        <tr><td>Albert Ellis</td><td>REBT (Rational Emotive Behaviour Therapy), ABC model</td></tr>
+        <tr><td>Erik Erikson</td><td>8 stages of psychosocial development, identity crisis, generativity</td></tr>
+        <tr><td>Jean Piaget</td><td>Cognitive development stages: sensorimotor, preoperational, concrete, formal</td></tr>
+        <tr><td>Lev Vygotsky</td><td>Zone of Proximal Development (ZPD), scaffolding, social constructivism</td></tr>
+        <tr><td>William James</td><td>"Father of American psychology," functionalism, stream of consciousness</td></tr>
+        <tr><td>Wilhelm Wundt</td><td>"Father of experimental psychology," first psychology lab (Leipzig, 1879), structuralism</td></tr>
+      </table>
+    </div>
+
+    <!-- Indian Context -->
+    <div class="section-card">
+      <div class="card-eyebrow">Section 05</div>
+      <div class="card-title"><span class="card-icon" style="background:rgba(88,166,255,0.15)">🇮🇳</span>Indian Psychology Context</div>
+      <table class="know-table">
+        <tr><th>Name / Org</th><th>Contribution</th></tr>
+        <tr><td>Narendra Nath Sen Gupta</td><td>Founded first psychology lab in India at Calcutta University (1916)</td></tr>
+        <tr><td>Durganand Sinha</td><td>Pioneer of Indian psychology; cross-cultural and indigenisation work</td></tr>
+        <tr><td>NIMHANS (Bengaluru)</td><td>Established 1974. Autonomous institute under MoHFW. Research, PG training, clinical services.</td></tr>
+        <tr><td>Mental Health Act 2017</td><td>Replaced Mental Health Act 1987. Decriminalised suicide attempt. Guarantees right to mental healthcare.</td></tr>
+        <tr><td>RCI Act 1992</td><td>Set up Rehabilitation Council of India; mandates registration for clinical/rehab psychologists.</td></tr>
+      </table>
+    </div>
+
+    <!-- Quick Memory Pegs -->
+    <div class="section-card">
+      <div class="card-eyebrow">Section 06 — Memory Aids</div>
+      <div class="card-title"><span class="card-icon" style="background:rgba(227,179,65,0.15)">⚡</span>Fast Facts to Remember</div>
+      <div class="pill-list">
+        <span class="pill pill-blue">First psych lab: Wundt, 1879 Leipzig</span>
+        <span class="pill pill-blue">First Indian psych lab: Calcutta, 1916</span>
+        <span class="pill pill-gold">DSM = APA · ICD = WHO</span>
+        <span class="pill pill-gold">Current: DSM-5-TR · ICD-11</span>
+        <span class="pill pill-green">Milgram → obedience 65%</span>
+        <span class="pill pill-green">Bandura → social learning</span>
+        <span class="pill pill-green">Ainsworth → 4 attachment styles</span>
+        <span class="pill pill-coral">RCI regulates India clinical psych</span>
+        <span class="pill pill-coral">NIMHANS → Bengaluru</span>
+        <span class="pill pill-coral">Mental Health Act 2017 → decrim suicide</span>
+        <span class="pill pill-blue">Rogers → person-centred</span>
+        <span class="pill pill-blue">Beck → CBT / cognitive triad</span>
+        <span class="pill pill-gold">Maslow → hierarchy of needs</span>
+        <span class="pill pill-gold">Erikson → 8 psychosocial stages</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════ MCQ PAGE ════ -->
+<div class="page" id="page-mcq">
+  <div class="page-header">
+    <div class="page-eyebrow">Practice</div>
+    <div class="page-title">MCQ <em>Blitz</em></div>
+    <div class="page-sub">Click an option — explanation appears after answering.</div>
+  </div>
+
+  <div class="mcq-controls">
+    <button class="filter-btn active" onclick="filterMCQ('all', this)">All</button>
+    <button class="filter-btn" onclick="filterMCQ('institutions', this)">Institutions</button>
+    <button class="filter-btn" onclick="filterMCQ('studies', this)">Studies</button>
+    <button class="filter-btn" onclick="filterMCQ('psychologists', this)">Psychologists</button>
+    <button class="filter-btn" onclick="filterMCQ('india', this)">India</button>
+    <div class="score-badge">Score: <span id="scoreDisplay">0 / 0</span></div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressBar"></div>
+  </div>
+
+  <div id="mcq-container"></div>
+  <button class="reset-btn" onclick="resetMCQ()">↺ Reset All</button>
+</div>
+
+</div><!-- /container -->
+
+<script>
+const questions = [
+  {
+    category: 'institutions',
+    q: 'Which organisation publishes the DSM (Diagnostic and Statistical Manual of Mental Disorders)?',
+    options: ['WHO', 'APA', 'RCI', 'BPS'],
+    answer: 1,
+    explanation: 'The DSM is published by the American Psychological Association (APA). The WHO publishes the ICD (International Classification of Diseases).'
+  },
+  {
+    category: 'institutions',
+    q: 'The current edition of the International Classification of Diseases used globally is:',
+    options: ['ICD-9', 'ICD-10', 'ICD-11', 'ICD-12'],
+    answer: 2,
+    explanation: 'ICD-11 came into effect in January 2022 and is the current version published by WHO. ICD-10 was used for many decades before this.'
+  },
+  {
+    category: 'institutions',
+    q: 'NIMHANS is located in which Indian city?',
+    options: ['Mumbai', 'Delhi', 'Chennai', 'Bengaluru'],
+    answer: 3,
+    explanation: 'The National Institute of Mental Health and Neuro Sciences (NIMHANS) is located in Bengaluru (Bangalore), Karnataka. It is an autonomous institute under the Ministry of Health and Family Welfare.'
+  },
+  {
+    category: 'institutions',
+    q: 'Which body in India regulates and registers clinical and rehabilitation psychologists?',
+    options: ['ICMR', 'MCI', 'RCI', 'NIMHANS'],
+    answer: 2,
+    explanation: 'The Rehabilitation Council of India (RCI), established by the RCI Act 1992, is the statutory body that regulates and maintains a register of all rehabilitation professionals including clinical psychologists in India.'
+  },
+  {
+    category: 'institutions',
+    q: 'The DSM-5 was a major revision that removed which system that was present in DSM-III?',
+    options: ['Dimensional approach', 'Multiaxial system', 'Categorical classification', 'Specifier system'],
+    answer: 1,
+    explanation: 'DSM-III (1980) introduced the multiaxial system with 5 axes. DSM-5 (2013) abolished this system, moving to a single-axis approach with a more dimensional and spectrum-based understanding.'
+  },
+  {
+    category: 'studies',
+    q: 'In Milgram\'s obedience study (1961), what percentage of participants delivered the maximum voltage shock?',
+    options: ['35%', '50%', '65%', '80%'],
+    answer: 2,
+    explanation: '65% of Milgram\'s participants (teachers) continued to the maximum 450V when an authority figure (experimenter) instructed them to. This shocked the psychology world and sparked major ethical debates.'
+  },
+  {
+    category: 'studies',
+    q: 'Harlow\'s studies with infant rhesus monkeys demonstrated that:',
+    options: ['Food is the primary basis of attachment', 'Contact comfort is more important than food in attachment', 'Infants prefer peers over mothers', 'Attachment is purely instinctual'],
+    answer: 1,
+    explanation: 'Harlow\'s monkeys spent most time with the cloth "mother" (contact comfort) even though the wire mother provided milk. This proved that attachment goes beyond feeding and is about warmth and comfort.'
+  },
+  {
+    category: 'studies',
+    q: 'The Bystander Effect was studied by Darley and Latané following which real-world event?',
+    options: ['The My Lai massacre', 'The Kitty Genovese murder', 'The Kent State shooting', 'The Jonestown incident'],
+    answer: 1,
+    explanation: 'The 1964 murder of Kitty Genovese in New York (during which neighbours allegedly did not intervene) inspired Darley and Latané to investigate why people fail to help in the presence of others — leading to the concept of diffusion of responsibility.'
+  },
+  {
+    category: 'studies',
+    q: 'Ainsworth\'s Strange Situation procedure identified how many attachment styles (including the later addition by Main & Solomon)?',
+    options: ['2', '3', '4', '5'],
+    answer: 2,
+    explanation: 'Ainsworth originally identified 3 styles: Secure, Anxious-Avoidant, Anxious-Ambivalent. Main & Solomon later added Disorganized/Disoriented, bringing the total to 4.'
+  },
+  {
+    category: 'studies',
+    q: 'Albert Bandura\'s Bobo Doll experiment (1961) provided the foundational evidence for:',
+    options: ['Classical conditioning', 'Operant conditioning', 'Social Learning Theory', 'Cognitive Dissonance'],
+    answer: 2,
+    explanation: 'Children who watched an adult model behave aggressively towards the Bobo Doll replicated that aggression. This demonstrated observational/vicarious learning — the basis of Bandura\'s Social Learning Theory.'
+  },
+  {
+    category: 'psychologists',
+    q: 'Who is credited with establishing the first experimental psychology laboratory in 1879?',
+    options: ['William James', 'Wilhelm Wundt', 'Sigmund Freud', 'Gustav Fechner'],
+    answer: 1,
+    explanation: 'Wilhelm Wundt established the first formal psychology laboratory at the University of Leipzig in 1879, marking the birth of psychology as an independent science. He is called the "Father of Experimental Psychology."'
+  },
+  {
+    category: 'psychologists',
+    q: 'Carl Rogers\' Person-Centred Therapy is built on which three core conditions?',
+    options: ['Transference, countertransference, neutrality', 'Empathy, unconditional positive regard, congruence', 'Confrontation, interpretation, free association', 'Reflection, reframing, role-playing'],
+    answer: 1,
+    explanation: 'Rogers identified three necessary and sufficient conditions for therapeutic change: Empathy (understanding the client\'s world), Unconditional Positive Regard (non-judgmental acceptance), and Congruence (therapist genuineness/authenticity).'
+  },
+  {
+    category: 'psychologists',
+    q: 'Aaron Beck\'s "cognitive triad" in depression refers to negative views about:',
+    options: ['Past, present, and future', 'Self, world, and future', 'Family, work, and relationships', 'Cognition, emotion, and behaviour'],
+    answer: 1,
+    explanation: 'Beck\'s cognitive triad consists of negative automatic thoughts about: (1) the Self — "I am worthless," (2) the World/environment — "Everything is against me," and (3) the Future — "Things will never improve." This forms the core of depression in CBT.'
+  },
+  {
+    category: 'psychologists',
+    q: 'Which psychologist introduced the concept of the "Zone of Proximal Development" (ZPD)?',
+    options: ['Piaget', 'Erikson', 'Vygotsky', 'Bruner'],
+    answer: 2,
+    explanation: 'Lev Vygotsky introduced the ZPD — the gap between what a learner can do independently and what they can do with guidance. He emphasised the social nature of cognitive development, contrasting with Piaget\'s more individualistic approach.'
+  },
+  {
+    category: 'india',
+    q: 'The first psychology laboratory in India was established at which university?',
+    options: ['University of Mumbai', 'University of Calcutta', 'University of Madras', 'University of Delhi'],
+    answer: 1,
+    explanation: 'The first psychology laboratory in India was established at the University of Calcutta in 1916 by Narendra Nath Sen Gupta, marking the formal beginning of psychology as a discipline in India.'
+  },
+  {
+    category: 'india',
+    q: 'The Mental Health Care Act 2017 in India notably:',
+    options: ['Made suicide attempt a criminal offence', 'Decriminalised suicide attempt', 'Established NIMHANS', 'Created the RCI'],
+    answer: 1,
+    explanation: 'The Mental Health Care Act 2017 (replacing the 1987 Act) decriminalised suicide attempts in India — a person who attempts suicide is presumed to be under severe stress and shall not be punished. It also guaranteed the right to mental healthcare.'
+  }
+];
+
+let answered = {};
+let activeFilter = 'all';
+
+function renderMCQ() {
+  const container = document.getElementById('mcq-container');
+  container.innerHTML = '';
+  const filtered = questions.filter(q => activeFilter === 'all' || q.category === activeFilter);
+
+  filtered.forEach((q, i) => {
+    const globalIdx = questions.indexOf(q);
+    const state = answered[globalIdx];
+
+    const optHtml = q.options.map((opt, oi) => {
+      let cls = 'option';
+      if (state !== undefined) {
+        cls += ' disabled';
+        if (oi === q.answer) cls += ' correct';
+        else if (state === false && oi === answered[`chosen_${globalIdx}`]) cls += ' wrong';
+      }
+      return `<div class="${cls}" onclick="answerQ(${globalIdx}, ${oi})">
+        <span class="opt-letter">${String.fromCharCode(65+oi)}</span>${opt}
+      </div>`;
+    }).join('');
+
+    const expClass = state !== undefined ? 'explanation show' : 'explanation';
+    const resultLabel = state === true ? '<strong style="color:var(--correct)">✓ Correct! </strong>' : state === false ? '<strong style="color:var(--wrong)">✗ Incorrect. </strong>' : '';
+
+    container.innerHTML += `
+      <div class="mcq-card ${state !== undefined ? (state ? 'answered-correct' : 'answered-wrong') : ''}" id="card-${globalIdx}">
+        <div class="mcq-meta">
+          <span class="mcq-num">Q${i+1}</span>
+          <span class="mcq-tag">${q.category}</span>
+        </div>
+        <div class="mcq-q">${q.q}</div>
+        <div class="options">${optHtml}</div>
+        <div class="${expClass}" id="exp-${globalIdx}">${resultLabel}${q.explanation}</div>
+      </div>`;
+  });
+
+  updateScore();
+}
+
+function answerQ(idx, chosen) {
+  if (answered[idx] !== undefined) return;
+  answered[idx] = chosen === questions[idx].answer;
+  answered[`chosen_${idx}`] = chosen;
+  renderMCQ();
+}
+
+function updateScore() {
+  const vals = Object.entries(answered).filter(([k]) => !k.startsWith('chosen_'));
+  const correct = vals.filter(([,v]) => v).length;
+  document.getElementById('scoreDisplay').textContent = `${correct} / ${vals.length}`;
+  const filtered = questions.filter(q => activeFilter === 'all' || q.category === activeFilter);
+  const done = filtered.filter(q => answered[questions.indexOf(q)] !== undefined).length;
+  document.getElementById('progressBar').style.width = filtered.length ? (done / filtered.length * 100) + '%' : '0%';
+}
+
+function filterMCQ(cat, btn) {
+  activeFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMCQ();
+}
+
+function resetMCQ() {
+  answered = {};
+  renderMCQ();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+renderMCQ();
+</script>
+</body>
+</html>
